@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import Booking from "../models/Booking.js";
 
 const router = express.Router();
@@ -12,6 +13,12 @@ router.post("/", async (req, res) => {
     const booking = await Booking.create(req.body);
     res.status(201).json(booking);
   } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        message: "Booking create failed",
+        error: error.message,
+      });
+    }
     res.status(500).json({
       message: "Booking create failed",
       error: error.message,
@@ -40,9 +47,17 @@ router.get("/", async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   try {
-    const id = req.params.id;
+    const { id } = req.params;
 
-    await Booking.findByIdAndDelete(id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid booking id" });
+    }
+
+    const deleted = await Booking.findByIdAndDelete(id);
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
 
     res.json({ message: "Booking deleted successfully" });
   } catch (error) {
