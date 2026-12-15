@@ -10,6 +10,7 @@ const bookingSchema = new mongoose.Schema(
     checkOut: String,
     nights: Number,
     guests: Number,   // ✅ THIS WAS MISSING
+    status: { type: String, default: "Pending" },
   },
   { timestamps: true }
 );

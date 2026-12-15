@@ -35,6 +35,38 @@ router.get("/", async (req, res) => {
   }
 });
 
+/**
+ * ✅ UPDATE BOOKING STATUS
+ * PATCH /api/booking/:id
+ */
+router.patch("/:id", async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowedStatuses = ["Pending", "Confirmed", "Cancelled"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    res.status(200).json(booking);
+  } catch (error) {
+    res.status(500).json({
+      message: "Status update failed",
+      error: error.message,
+    });
+  }
+});
+
 // ✅ DELETE BOOKING
 // DELETE /api/booking/:id
 
